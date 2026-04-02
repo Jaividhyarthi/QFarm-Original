@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Your precision farming overview{% endblock %}
+
+{% block content %}
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<!-- STAT CARDS -->
+<div class="card-grid mb-3">
+    <div class="card stat-card">
+        <div class="stat-icon green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+        </div>
+        <div class="stat-value text-success">12</div>
+        <div class="stat-label">Crops in Database</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-icon blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="4 3"/></svg>
+        </div>
+        <div class="stat-value" style="color: var(--info);">{{ "QAOA" if method is defined else "SA" }}</div>
+        <div class="stat-label">Optimization Engine</div>
+    </div>
+    <div class="card stat-card">
+        <div class="stat-icon orange">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div class="stat-value" style="color: var(--warning);">960</div>
+        <div class="stat-label">Training Samples</div>
+    </div>
+</div>
+
+<!-- QUICK ACTIONS -->
+<h3 class="section-title">Quick Actions</h3>
+<div class="card-grid-3 card-grid mb-3">
+    <a href="{{ url_for('field_analysis') }}" class="card" style="text-decoration:none;">
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <div class="stat-icon green" style="margin:0;flex-shrink:0;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            </div>
+            <div>
+                <div style="font-weight:600;color:var(--text-primary);font-size:1rem;">Field Analysis</div>
+                <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.2rem;">Analyze soil & get crop recommendations</div>
+            </div>
+        </div>
+    </a>
+    <a href="{{ url_for('advisory') }}" class="card" style="text-decoration:none;">
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <div class="stat-icon orange" style="margin:0;flex-shrink:0;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+                <div style="font-weight:600;color:var(--text-primary);font-size:1rem;">Advisory Feed</div>
+                <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.2rem;">Get AI-powered farming advisories</div>
+            </div>
+        </div>
+    </a>
+    <a href="{{ url_for('quantum') }}" class="card" style="text-decoration:none;">
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <div class="stat-icon blue" style="margin:0;flex-shrink:0;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="4 3"/><path d="M12 2v4M12 18v4"/></svg>
+            </div>
+            <div>
+                <div style="font-weight:600;color:var(--text-primary);font-size:1rem;">Quantum Optimizer</div>
+                <div style="font-size:0.8rem;color:var(--text-muted);margin-top:0.2rem;">Optimize irrigation & fertilizer plans</div>
+            </div>
+        </div>
+    </a>
+</div>
+
+<!-- SYSTEM INFO -->
+<h3 class="section-title">System Status</h3>
+<div class="card">
+    <div class="grid-2" style="gap:2rem;">
+        <div>
+            <div class="card-title mb-1">AI Model</div>
+            <div style="font-size:0.9rem;color:var(--text-secondary);line-height:1.7;">
+                <strong>Algorithm:</strong> Random Forest (150 trees)<br>
+                <strong>Features:</strong> N, P, K, Temperature, Humidity, pH, Rainfall<br>
+                <strong>Classes:</strong> 12 crop types<br>
+                <strong>Training Set:</strong> 960 samples<br>
+            </div>
+        </div>
+        <div>
+            <div class="card-title mb-1">Quantum Engine</div>
+            <div style="font-size:0.9rem;color:var(--text-secondary);line-height:1.7;">
+                <strong>Method:</strong> QAOA / Simulated Annealing<br>
+                <strong>Problems:</strong> Irrigation scheduling, fertilizer mix<br>
+                <strong>Variables:</strong> 6 binary (irrigation), continuous (fertilizer)<br>
+                <strong>Solver:</strong> 2000-iteration SA / Qiskit COBYLA<br>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

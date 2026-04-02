@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Advisory Feed{% endblock %}
+{% block page_title %}Advisory Feed{% endblock %}
+{% block page_subtitle %}AI-powered farming advisories based on your conditions{% endblock %}
+
+{% block content %}
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<div style="display:grid;grid-template-columns:340px 1fr;gap:1.2rem;">
+    <!-- LEFT: CONDITIONS INPUT -->
+    <div class="card" style="align-self:start;">
+        <div class="card-title mb-2">Set Conditions</div>
+        <div id="advisory-form">
+            <div class="form-group">
+                <label class="form-label">Crop</label>
+                <select class="form-select" name="crop">
+                    <option value="Rice">Rice</option>
+                    <option value="Wheat">Wheat</option>
+                    <option value="Maize">Maize</option>
+                    <option value="Cotton">Cotton</option>
+                    <option value="Sugarcane">Sugarcane</option>
+                    <option value="Millet">Millet</option>
+                    <option value="Groundnut">Groundnut</option>
+                    <option value="Tomato" selected>Tomato</option>
+                    <option value="Banana">Banana</option>
+                    <option value="Coconut">Coconut</option>
+                    <option value="Turmeric">Turmeric</option>
+                    <option value="Chilli">Chilli</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nitrogen <span class="range-value" id="adv_N_val">50</span></label>
+                <input type="range" class="form-range" id="adv_N" name="N" min="0" max="200" value="50">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phosphorus <span class="range-value" id="adv_P_val">50</span></label>
+                <input type="range" class="form-range" id="adv_P" name="P" min="0" max="200" value="50">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Potassium <span class="range-value" id="adv_K_val">50</span></label>
+                <input type="range" class="form-range" id="adv_K" name="K" min="0" max="200" value="50">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Temperature (°C) <span class="range-value" id="adv_temperature_val">28</span></label>
+                <input type="range" class="form-range" id="adv_temperature" name="temperature" min="0" max="50" value="28">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Humidity (%) <span class="range-value" id="adv_humidity_val">70</span></label>
+                <input type="range" class="form-range" id="adv_humidity" name="humidity" min="0" max="100" value="70">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Soil pH <span class="range-value" id="adv_ph_val">6.5</span></label>
+                <input type="range" class="form-range" id="adv_ph" name="ph" min="0" max="14" step="0.1" value="6.5">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Rainfall (mm) <span class="range-value" id="adv_rainfall_val">100</span></label>
+                <input type="range" class="form-range" id="adv_rainfall" name="rainfall" min="0" max="300" value="100">
+            </div>
+            <button type="button" class="btn btn-primary btn-block" id="advisory-btn" onclick="generateAdvisory()">
+                Generate Advisory
+            </button>
+        </div>
+    </div>
+
+    <!-- RIGHT: ADVISORIES -->
+    <div>
+        <div id="advisory-results">
+            <div class="card">
+                <div class="empty-state">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <p>Set your field conditions and click<br><strong>Generate Advisory</strong> to receive<br>AI-powered farming recommendations.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

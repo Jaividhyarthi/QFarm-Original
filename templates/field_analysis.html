@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Field Analysis{% endblock %}
+{% block page_title %}Field Analysis{% endblock %}
+{% block page_subtitle %}Analyze soil parameters & get AI crop recommendations{% endblock %}
+
+{% block content %}
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;">
+    <!-- LEFT: INPUT FORM -->
+    <div class="card">
+        <div class="card-title mb-2">Soil & Climate Parameters</div>
+        <form method="POST" action="{{ url_for('field_analysis') }}">
+            <div class="form-row mb-1">
+                <div class="form-group">
+                    <label class="form-label">Nitrogen (N)
+                        <span class="range-value" id="N_val">{{ params.N|int }}</span>
+                    </label>
+                    <input type="range" class="form-range" id="N" name="N" min="0" max="200" value="{{ params.N|int }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phosphorus (P)
+                        <span class="range-value" id="P_val">{{ params.P|int }}</span>
+                    </label>
+                    <input type="range" class="form-range" id="P" name="P" min="0" max="200" value="{{ params.P|int }}">
+                </div>
+            </div>
+            <div class="form-row mb-1">
+                <div class="form-group">
+                    <label class="form-label">Potassium (K)
+                        <span class="range-value" id="K_val">{{ params.K|int }}</span>
+                    </label>
+                    <input type="range" class="form-range" id="K" name="K" min="0" max="200" value="{{ params.K|int }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Temperature (°C)
+                        <span class="range-value" id="temperature_val">{{ params.temperature|int }}</span>
+                    </label>
+                    <input type="range" class="form-range" id="temperature" name="temperature" min="0" max="50" value="{{ params.temperature|int }}">
+                </div>
+            </div>
+            <div class="form-row mb-1">
+                <div class="form-group">
+                    <label class="form-label">Humidity (%)
+                        <span class="range-value" id="humidity_val">{{ params.humidity|int }}</span>
+                    </label>
+                    <input type="range" class="form-range" id="humidity" name="humidity" min="0" max="100" value="{{ params.humidity|int }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Soil pH
+                        <span class="range-value" id="ph_val">{{ params.ph }}</span>
+                    </label>
+                    <input type="range" class="form-range" id="ph" name="ph" min="0" max="14" step="0.1" value="{{ params.ph }}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Rainfall (mm)
+                    <span class="range-value" id="rainfall_val">{{ params.rainfall|int }}</span>
+                </label>
+                <input type="range" class="form-range" id="rainfall" name="rainfall" min="0" max="300" value="{{ params.rainfall|int }}">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:0.8rem;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+                Analyze &amp; Recommend
+            </button>
+        </form>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div>
+        {% if soil_health %}
+        <!-- SOIL HEALTH GAUGE -->
+        <div class="card mb-2">
+            <div class="card-title mb-1">Soil Health Score</div>
+            <div class="gauge-wrapper" style="margin:0 auto;">
+                <svg class="gauge-svg" width="160" height="160" viewBox="0 0 160 160">
+                    <circle class="gauge-bg" cx="80" cy="80" r="60"/>
+                    {% set circumference = 377 %}
+                    {% set score = soil_health.overall %}
+                    {% set filled = circumference * score / 100 %}
+                    <circle class="gauge-fill {% if score >= 70 %}good{% elif score >= 40 %}medium{% else %}poor{% endif %}"
+                            cx="80" cy="80" r="60"
+                            stroke-dasharray="{{ filled }} {{ circumference - filled }}"
+                            data-value="{{ score }}"/>
+                </svg>
+                <div class="gauge-text">
+                    <span class="gauge-number {% if score >= 70 %}text-success{% elif score >= 40 %}text-warning{% else %}text-danger{% endif %}">{{ score|int }}</span>
+                    <span class="gauge-label">out of 100</span>
+                </div>
+            </div>
+            <div class="nutrient-grid">
+                <div class="nutrient-item">
+                    <div class="nutrient-label">Nitrogen</div>
+                    <div class="nutrient-value {% if soil_health.nitrogen >= 60 %}text-success{% elif soil_health.nitrogen >= 30 %}text-warning{% else %}text-danger{% endif %}">{{ soil_health.nitrogen|int }}%</div>
+                </div>
+                <div class="nutrient-item">
+                    <div class="nutrient-label">Phosphorus</div>
+                    <div class="nutrient-value {% if soil_health.phosphorus >= 60 %}text-success{% elif soil_health.phosphorus >= 30 %}text-warning{% else %}text-danger{% endif %}">{{ soil_health.phosphorus|int }}%</div>
+                </div>
+                <div class="nutrient-item">
+                    <div class="nutrient-label">Potassium</div>
+                    <div class="nutrient-value {% if soil_health.potassium >= 60 %}text-success{% elif soil_health.potassium >= 30 %}text-warning{% else %}text-danger{% endif %}">{{ soil_health.potassium|int }}%</div>
+                </div>
+                <div class="nutrient-item">
+                    <div class="nutrient-label">pH Level</div>
+                    <div class="nutrient-value {% if soil_health.ph >= 60 %}text-success{% elif soil_health.ph >= 30 %}text-warning{% else %}text-danger{% endif %}">{{ soil_health.ph|int }}%</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if result %}
+        <!-- CROP RECOMMENDATIONS -->
+        <div class="card">
+            <div class="flex-between mb-1">
+                <div class="card-title">AI Crop Recommendations</div>
+                <div style="font-size:0.75rem;color:var(--text-muted);">Model accuracy: {{ (model_accuracy * 100)|round(1) }}%</div>
+            </div>
+            <div class="crop-result-grid">
+                {% for rec in result %}
+                <div class="crop-result-item">
+                    <div class="crop-result-left">
+                        <div class="crop-rank {% if loop.first %}first{% else %}other{% endif %}">{{ loop.index }}</div>
+                        <div>
+                            <div class="crop-name">{{ rec.crop }}</div>
+                            <div class="crop-season">{{ rec.season }}</div>
+                        </div>
+                    </div>
+                    <div class="crop-confidence">
+                        <div class="crop-pct {% if rec.confidence >= 60 %}text-success{% elif rec.confidence >= 30 %}text-warning{% else %}text-muted{% endif %}">{{ rec.confidence }}%</div>
+                        <div class="confidence-bar" style="width:80px;">
+                            <div class="confidence-fill {% if rec.confidence >= 60 %}high{% elif rec.confidence >= 30 %}medium{% else %}low{% endif %}"
+                                 style="width:0%;" data-width="{{ rec.confidence }}"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Top crop details -->
+            {% if result[0] %}
+            <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+                <div style="font-size:0.8rem;font-weight:600;color:var(--text-muted);margin-bottom:0.5rem;">
+                    RECOMMENDED: {{ result[0].crop|upper }}
+                </div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-item-label">Water Need</div>
+                        <div class="info-item-value">{{ result[0].water_need }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-item-label">Soil Type</div>
+                        <div class="info-item-value">{{ result[0].soil_type }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-item-label">Duration</div>
+                        <div class="info-item-value">{{ result[0].duration }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-item-label">Spacing</div>
+                        <div class="info-item-value">{{ result[0].spacing }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                <p>Adjust the soil parameters and click<br><strong>Analyze &amp; Recommend</strong> to get results.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if feature_importances %}
+<h3 class="section-title">Model Feature Importance</h3>
+<div class="card">
+    {% for feature, importance in feature_importances|dictsort(by='value', reverse=true) %}
+    <div class="fi-bar-container">
+        <div class="fi-bar-label">
+            <span>{{ feature }}</span>
+            <span>{{ (importance * 100)|round(1) }}%</span>
+        </div>
+        <div class="fi-bar">
+            <div class="fi-bar-fill" style="width:0%;" data-width="{{ (importance * 100)|round(1) }}"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
